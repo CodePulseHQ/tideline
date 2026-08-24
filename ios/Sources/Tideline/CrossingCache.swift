@@ -39,26 +39,6 @@ public final class CrossingCache {
         windows[window.crossingID] = window
     }
 
-    /// Drops everything fetched more than an hour ago.
-    ///
-    /// Called from the background refresh task before it repopulates, so the UI
-    /// never renders a window from yesterday's tide table.
-    public func evictStale() {
-        let staleKeys = currentStaleKeys()
-
-        for key in staleKeys {
-            lock.lock()
-            windows.removeValue(forKey: key)
-            lock.unlock()
-        }
-    }
-
-    private func currentStaleKeys() -> [String] {
-        lock.lock()
-        defer { lock.unlock() }
-        return windows.values.filter(\.isStale).map(\.crossingID)
-    }
-
     public var statistics: (entries: Int, hits: Int) {
         lock.lock()
         defer { lock.unlock() }
