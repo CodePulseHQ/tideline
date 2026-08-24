@@ -27,4 +27,20 @@ struct CrossingCacheTests {
     func miss() {
         #expect(CrossingCache().window(for: "nowhere") == nil)
     }
+
+    @Test("evicts an hour-old window")
+    func evictsStale() {
+        let cache = CrossingCache()
+        cache.store(window("holy-island", fetchedAt: Date(timeIntervalSinceNow: -7200)))
+        cache.evictStale()
+        #expect(cache.window(for: "holy-island") == nil)
+    }
+
+    @Test("keeps a fresh window")
+    func keepsFresh() {
+        let cache = CrossingCache()
+        cache.store(window("holy-island"))
+        cache.evictStale()
+        #expect(cache.window(for: "holy-island") != nil)
+    }
 }
